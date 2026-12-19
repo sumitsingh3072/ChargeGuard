@@ -10,7 +10,8 @@ async function readCode(page: Page) {
 }
 
 test("a new owner signs up, connects Razorpay and answers a real dispute", async ({ page }) => {
-  test.setTimeout(180_000);
+  // The longest test. GitHub’s machines run it about three times slower than a laptop.
+  test.setTimeout(300_000);
 
   await page.goto("/signup");
   await page.getByRole("button", { name: "Create account" }).click();
