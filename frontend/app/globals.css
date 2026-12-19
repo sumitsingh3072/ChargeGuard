@@ -1,0 +1,168 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+@custom-variant data-open (&:where([data-state="open"]));
+@custom-variant data-closed (&:where([data-state="closed"]));
+@custom-variant data-checked (&:where([data-state="checked"]));
+@custom-variant data-unchecked (&:where([data-state="unchecked"]));
+@custom-variant data-selected (&:where([data-selected="true"]));
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-text: var(--brand-text);
+  --color-urgent: var(--urgent);
+  --color-urgent-soft: var(--urgent-soft);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar: var(--sidebar);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  --animate-reveal: reveal 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(0.35em);
+      filter: blur(8px);
+    }
+  }
+}
+
+:root {
+  --background: #fbfcff;
+  --foreground: #0f1a36;
+  --card: #ffffff;
+  --card-foreground: #0f1a36;
+  --popover: #ffffff;
+  --popover-foreground: #0f1a36;
+  --primary: #0d1b3d;
+  --primary-foreground: #ffffff;
+  --secondary: #eff4fc;
+  --secondary-foreground: #0f1a36;
+  --muted: #eff4fc;
+  --muted-foreground: #566079;
+  --accent: #eff4fc;
+  --accent-foreground: #0f1a36;
+  --destructive: #c9372c;
+  --border: #e1e8f4;
+  --input: #ced8ea;
+  --ring: #2f6df6;
+  --chart-1: #2f6df6;
+  --chart-2: #ffb27a;
+  --radius: 0.75rem;
+  --sidebar: #f2f6fd;
+  --sidebar-accent: #e3ecfb;
+  --brand: #2f6df6;
+  /* Stands in for the moving sky until it has loaded. */
+  --sky: linear-gradient(170deg, #8fc0fb 5%, #c9e1ff 45%, #fff1e2 70%, #ffc9a4);
+  --sky-ink: #0d1b3d;
+  --sky-ink-soft: #22345f;
+  --logo-a: #4c8dff;
+  --logo-b: #1f56d6;
+  --pop: #ffb27a;
+  --pop-ink: #3f1c06;
+  --calm: #cfe1ff;
+  --calm-ink: #14326f;
+  --urgent: #b4480f;
+  --urgent-soft: #fff0e4;
+  --good: #12714a;
+  --good-soft: #e3f5ec;
+  --brand-strong: #2458d8;
+  --brand-ink: #ffffff;
+  --brand-soft: #e4eeff;
+  --brand-text: #1d4dc4;
+}
+
+.dark {
+  --background: #090e1b;
+  --foreground: #f1f5fd;
+  --card: #111829;
+  --card-foreground: #f1f5fd;
+  --popover: #151d31;
+  --popover-foreground: #f1f5fd;
+  --primary: #f1f5fd;
+  --primary-foreground: #0d1b3d;
+  --secondary: #1a2338;
+  --secondary-foreground: #f1f5fd;
+  --muted: #182136;
+  --muted-foreground: #9aa7c2;
+  --accent: #1f2a43;
+  --accent-foreground: #f1f5fd;
+  --destructive: #ff8a7a;
+  --border: #222c45;
+  --input: #2e3a58;
+  --ring: #7ea5ff;
+  --chart-1: #7ea5ff;
+  --chart-2: #e08b57;
+  --sidebar: #090e1b;
+  --sidebar-accent: #182136;
+  --brand: #7ea5ff;
+  --sky: linear-gradient(170deg, #0b1531 10%, #16306b 50%, #2c57b8 78%, #8f5a68);
+  --urgent: #ffb27a;
+  --urgent-soft: #33221a;
+  --good: #6fd6a5;
+  --good-soft: #14302a;
+  --brand-strong: #7ea5ff;
+  --brand-ink: #0a1433;
+  --brand-soft: #18284f;
+  --brand-text: #a9c3ff;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
