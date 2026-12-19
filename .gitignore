@@ -1,0 +1,14 @@
+# The first version of the site, kept on this computer only.
+/web/
+
+# Local editor settings
+/.claude/
+
+# Keys
+.env
+.env.*
+!.env.example
+
+.DS_Store
+Thumbs.db
+*.log
