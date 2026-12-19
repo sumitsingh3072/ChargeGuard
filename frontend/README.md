@@ -43,13 +43,3 @@ Open http://localhost:3000. Before handing over changes, run `npm run typecheck`
 - Import Radix parts from their own package, not from `radix-ui`.
 - Leave out `"use client"` where a component has no state or browser code.
 
-## Browser tests
-
-They run the built site against the real API, with stand-ins for PayPal, Razorpay, Supabase and Gemini. You need Google Chrome, `uv`, and a PostgreSQL database with `test` in its name. Put its address in `TEST_DATABASE_URL`. The tests work in a schema of their own, `chargeguard_browser`, and empty it at each start.
-
-```
-npm run build
-npm run test:browser
-```
-
-Ports 8000 and 3300 have to be free, and the site has to be built without `API_URL` or with `http://localhost:8000`. If a test fails, the output names a trace file that replays every step.

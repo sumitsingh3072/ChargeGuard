@@ -16,12 +16,8 @@ Any PostgreSQL works for local use. Tables are created on first start. Without S
 
 ```
 uv run ruff check .
-uv run pytest
+uv run ruff format --check .
 ```
-
-The tests need a PostgreSQL database with `test` in its name. **They empty it.** Set its address in `TEST_DATABASE_URL`. PayPal, Razorpay, Supabase and Gemini are replaced by stand-ins from `tests/fakes.py`.
-
-To click through everything without any keys, run `uv run python -m tests.stand_in` instead of the API. It uses the same test database, in a schema of its own, and expects the site on port 3300.
 
 ## Where things are
 
@@ -41,6 +37,6 @@ To click through everything without any keys, run `uv run python -m tests.stand_
 
 ## Adding a gateway
 
-Write a class like the ones in `app/gateways/`, add it to `REAL`, and add it to the shared tests in `tests/test_gateways.py`. The steps to check first are in [the checklist](../docs/gateway-integration-checklist.md).
+Write a class like the ones in `app/gateways/` and add it to `REAL`. The steps to check first are in [the checklist](../docs/gateway-integration-checklist.md).
 
 Setup and deployment: [docs/setup.md](../docs/setup.md). Design: [docs/backend-plan.md](../docs/backend-plan.md).

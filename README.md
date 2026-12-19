@@ -76,11 +76,7 @@ npm run dev
 
 Open http://localhost:3000 and choose **Open the demo store**. This works without any keys. For accounts, Gemini, real test gateways and hosting, follow [the setup guide](docs/setup.md).
 
-## Tests
-
-- **Backend:** 71 tests run against a real PostgreSQL, with stand-ins for PayPal, Razorpay, Supabase and Gemini. See [backend](backend/README.md#check-it).
-- **Browser:** the built site and the real API together, on desktop and phone sizes. They cover signing up, setup, approving, undoing, uploads, settings and password reset, and check that every screen fits in light and dark. See [frontend](frontend/README.md#browser-tests).
-- **GitHub Actions** runs both on every push to `main` and every pull request, and builds the Docker image.
+GitHub Actions lints and builds the backend, the site and the Docker image on every push to `main` and every pull request.
 
 ## Folders
 

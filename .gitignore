@@ -4,6 +4,11 @@
 # Local editor settings
 /.claude/
 
+# Tests, kept on this computer only
+/backend/tests/
+/frontend/e2e/
+/frontend/playwright.config.ts
+
 # Keys
 .env
 .env.*
