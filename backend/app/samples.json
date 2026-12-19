@@ -1,0 +1,808 @@
+{
+ "disputes": [
+  {
+   "number": "1048",
+   "customer": "Ananya Rao",
+   "reason": "Item not received",
+   "gateway": "Razorpay",
+   "currency": "INR",
+   "amount": 429900,
+   "stage": "open",
+   "opened": -6,
+   "due": 1,
+   "claim": "I never got my parcel.",
+   "draft": "Order #1048 was delivered on {-13} at 14:12, seven days before this dispute was opened. The courier photographed the parcel at the customer’s door and recorded a signature in the customer’s name.",
+   "proof": [
+    {
+     "name": "Invoice",
+     "source": "Shopify",
+     "found": true
+    },
+    {
+     "name": "Tracking history",
+     "source": "Courier",
+     "found": true
+    },
+    {
+     "name": "Door photo and signature",
+     "source": "Courier",
+     "found": true
+    },
+    {
+     "name": "Shipping policy",
+     "source": "Your policies",
+     "found": true
+    }
+   ]
+  },
+  {
+   "number": "1039",
+   "customer": "Marcus Webb",
+   "reason": "Not as described",
+   "gateway": "Stripe",
+   "currency": "USD",
+   "amount": 12800,
+   "stage": "open",
+   "opened": -5,
+   "due": 3,
+   "claim": "The colour is nothing like the website.",
+   "draft": "The product page shows this lamp in brass under daylight and lists the finish as brushed brass. The customer was offered a free return on {-8} and did not reply.",
+   "proof": [
+    {
+     "name": "Product page",
+     "source": "Shopify",
+     "found": true
+    },
+    {
+     "name": "Customer messages",
+     "source": "Your upload",
+     "found": true
+    },
+    {
+     "name": "Return policy",
+     "source": "Your policies",
+     "found": true
+    },
+    {
+     "name": "Photo of the packed item",
+     "source": "Your upload",
+     "found": false
+    }
+   ]
+  },
+  {
+   "number": "1051",
+   "customer": "Kabir Sethi",
+   "reason": "Charged twice",
+   "gateway": "Razorpay",
+   "currency": "INR",
+   "amount": 185000,
+   "stage": "open",
+   "opened": -3,
+   "due": 5,
+   "claim": "You charged my card two times.",
+   "draft": "The two payments belong to two separate orders, placed eleven minutes apart. Both were packed, shipped and delivered.",
+   "proof": [
+    {
+     "name": "Both payment records",
+     "source": "Razorpay",
+     "found": true
+    },
+    {
+     "name": "Both invoices",
+     "source": "Shopify",
+     "found": true,
+     "size": 5400000
+    },
+    {
+     "name": "Tracking for each order",
+     "source": "Courier",
+     "found": true
+    }
+   ]
+  },
+  {
+   "number": "1022",
+   "customer": "Elena Fischer",
+   "reason": "Refund not received",
+   "gateway": "PayPal",
+   "currency": "USD",
+   "amount": 8400,
+   "stage": "open",
+   "opened": -4,
+   "due": 8,
+   "claim": "I returned it and never got my money.",
+   "draft": "No refund record was found for this order. Add the record if the refund was paid, or accept the loss.",
+   "proof": [
+    {
+     "name": "Refund policy",
+     "source": "Your policies",
+     "found": true
+    },
+    {
+     "name": "Customer messages",
+     "source": "Your upload",
+     "found": true
+    },
+    {
+     "name": "Refund record",
+     "source": "PayPal",
+     "found": false
+    }
+   ]
+  },
+  {
+   "number": "1057",
+   "customer": "Rohan Iyer",
+   "reason": "Not authorised",
+   "gateway": "Razorpay",
+   "currency": "INR",
+   "amount": 1299900,
+   "stage": "open",
+   "opened": -1,
+   "due": 9,
+   "claim": "I did not make this purchase.",
+   "draft": "The payment passed bank verification, and the delivery address matches two earlier orders from the same customer.",
+   "proof": [
+    {
+     "name": "Payment verification",
+     "source": "Razorpay",
+     "found": true
+    },
+    {
+     "name": "Two earlier orders",
+     "source": "Shopify",
+     "found": true
+    },
+    {
+     "name": "Matching address",
+     "source": "Shopify",
+     "found": true
+    },
+    {
+     "name": "Tracking history",
+     "source": "Courier",
+     "found": false
+    }
+   ]
+  },
+  {
+   "number": "1060",
+   "customer": "Sara Lindqvist",
+   "reason": "Subscription cancelled",
+   "gateway": "Stripe",
+   "currency": "USD",
+   "amount": 4600,
+   "stage": "open",
+   "opened": -2,
+   "due": 13,
+   "claim": "I cancelled before the renewal.",
+   "draft": "The customer accepted monthly renewal at checkout. Add the cancellation log to show whether a request arrived before the renewal date.",
+   "proof": [
+    {
+     "name": "Accepted terms",
+     "source": "Your policies",
+     "found": true
+    },
+    {
+     "name": "Billing history",
+     "source": "Stripe",
+     "found": true
+    },
+    {
+     "name": "Cancellation log",
+     "source": "Your upload",
+     "found": false
+    }
+   ]
+  },
+  {
+   "number": "0996",
+   "customer": "Priya Nair",
+   "reason": "Item not received",
+   "gateway": "Razorpay",
+   "currency": "INR",
+   "amount": 249900,
+   "stage": "bank",
+   "opened": -10,
+   "changed": -7,
+   "claim": "Nothing arrived.",
+   "draft": "The parcel was delivered to the customer’s address on {-24}.",
+   "proof": [
+    {
+     "name": "Invoice",
+     "source": "Shopify",
+     "found": true
+    },
+    {
+     "name": "Tracking history",
+     "source": "Courier",
+     "found": true
+    }
+   ]
+  },
+  {
+   "number": "0981",
+   "customer": "James Okafor",
+   "reason": "Not authorised",
+   "gateway": "Stripe",
+   "currency": "USD",
+   "amount": 31000,
+   "stage": "bank",
+   "opened": -15,
+   "changed": -11,
+   "claim": "This was not me.",
+   "draft": "The cardholder’s bank verified this payment, and the customer has four earlier orders.",
+   "proof": [
+    {
+     "name": "Payment verification",
+     "source": "Stripe",
+     "found": true
+    },
+    {
+     "name": "Earlier orders",
+     "source": "Shopify",
+     "found": true
+    },
+    {
+     "name": "Tracking history",
+     "source": "Courier",
+     "found": true
+    }
+   ]
+  },
+  {
+   "number": "0947",
+   "customer": "Dev Malhotra",
+   "reason": "Charged twice",
+   "gateway": "Razorpay",
+   "currency": "INR",
+   "amount": 675000,
+   "stage": "closed",
+   "outcome": "Won",
+   "opened": -36,
+   "changed": -15,
+   "claim": "I was billed twice.",
+   "draft": "The two payments belong to two separate orders.",
+   "proof": [
+    {
+     "name": "Both payment records",
+     "source": "Razorpay",
+     "found": true
+    },
+    {
+     "name": "Both invoices",
+     "source": "Shopify",
+     "found": true
+    }
+   ]
+  },
+  {
+   "number": "0932",
+   "customer": "Lucy Grant",
+   "reason": "Not as described",
+   "gateway": "PayPal",
+   "currency": "USD",
+   "amount": 5900,
+   "stage": "closed",
+   "outcome": "Lost",
+   "opened": -41,
+   "changed": -19,
+   "claim": "It arrived in the wrong size.",
+   "draft": "The product page lists the size in centimetres and inches.",
+   "proof": [
+    {
+     "name": "Product page",
+     "source": "Shopify",
+     "found": true
+    },
+    {
+     "name": "Photo of the packed item",
+     "source": "Your upload",
+     "found": false
+    }
+   ]
+  },
+  {
+   "number": "1009",
+   "customer": "Hannah Cole",
+   "reason": "Not as described",
+   "gateway": "PayPal",
+   "currency": "USD",
+   "amount": 21200,
+   "stage": "open",
+   "opened": -21,
+   "due": 6,
+   "flag": "more",
+   "note": "PayPal wants to see the item as it left your store.",
+   "claim": "The table has a different finish.",
+   "draft": "The product page shows the oak finish the customer received. The listing has close-up photos of the same finish, and the customer saw them before ordering.",
+   "proof": [
+    {
+     "name": "Product page",
+     "source": "Shopify",
+     "found": true
+    },
+    {
+     "name": "Customer messages",
+     "source": "Your upload",
+     "found": true
+    },
+    {
+     "name": "Photo of the packed item",
+     "source": "Your upload",
+     "found": false
+    }
+   ]
+  },
+  {
+   "number": "0958",
+   "customer": "Vikram Shah",
+   "reason": "Item not received",
+   "gateway": "Razorpay",
+   "currency": "INR",
+   "amount": 340000,
+   "stage": "open",
+   "opened": -43,
+   "due": 12,
+   "flag": "again",
+   "note": "You won on {-21}. The customer’s bank has reopened the case, so it needs a new reply.",
+   "claim": "I still don’t have it.",
+   "draft": "This payment was already reviewed and decided in our favour on {-21}. The tracking history still shows delivery to the customer’s address on {-47}.",
+   "proof": [
+    {
+     "name": "Invoice",
+     "source": "Shopify",
+     "found": true
+    },
+    {
+     "name": "Tracking history",
+     "source": "Courier",
+     "found": true
+    },
+    {
+     "name": "Earlier decision",
+     "source": "Razorpay",
+     "found": true
+    },
+    {
+     "name": "Shipping policy",
+     "source": "Your policies",
+     "found": true
+    }
+   ]
+  },
+  {
+   "number": "1063",
+   "customer": "Mei Tanaka",
+   "reason": "Reason unclear",
+   "gateway": "Stripe",
+   "currency": "USD",
+   "amount": 7300,
+   "stage": "open",
+   "opened": -1,
+   "due": 14,
+   "flag": "unclear",
+   "note": "Stripe passed this on without a clear reason.",
+   "claim": "There is a problem with this payment.",
+   "draft": "",
+   "proof": []
+  },
+  {
+   "number": "0918",
+   "customer": "Oliver Reed",
+   "reason": "Item not received",
+   "gateway": "Stripe",
+   "currency": "USD",
+   "amount": 9500,
+   "stage": "closed",
+   "outcome": "Lost",
+   "opened": -68,
+   "changed": -58,
+   "note": "The reply date passed with no reply, so the bank decided for the customer.",
+   "claim": "It never turned up.",
+   "draft": "The parcel was delivered on {-75}. This reply was written but never approved.",
+   "proof": [
+    {
+     "name": "Invoice",
+     "source": "Shopify",
+     "found": true
+    },
+    {
+     "name": "Tracking history",
+     "source": "Courier",
+     "found": true
+    }
+   ]
+  }
+ ],
+ "log": [
+  {
+   "number": "1048",
+   "day": 0,
+   "time": "08:00",
+   "kind": "warn",
+   "text": "Reminder sent, reply due tomorrow",
+   "who": "ChargeGuard"
+  },
+  {
+   "number": "1009",
+   "day": -1,
+   "time": "13:40",
+   "kind": "warn",
+   "text": "Asked for one more piece of proof",
+   "who": "PayPal"
+  },
+  {
+   "number": "1057",
+   "day": -1,
+   "time": "09:16",
+   "kind": "proof",
+   "text": "Proof collected and reply written",
+   "who": "ChargeGuard"
+  },
+  {
+   "number": "1057",
+   "day": -1,
+   "time": "09:14",
+   "kind": "new",
+   "text": "Dispute opened, alert sent to you",
+   "who": "Razorpay"
+  },
+  {
+   "number": "1063",
+   "day": -1,
+   "time": "09:14",
+   "kind": "new",
+   "text": "Dispute opened, alert sent to you",
+   "who": "Stripe"
+  },
+  {
+   "number": "0958",
+   "day": -1,
+   "time": "08:55",
+   "kind": "warn",
+   "text": "Customer disputed again",
+   "who": "Razorpay"
+  },
+  {
+   "number": "1060",
+   "day": -2,
+   "time": "09:16",
+   "kind": "proof",
+   "text": "Proof collected and reply written",
+   "who": "ChargeGuard"
+  },
+  {
+   "number": "1060",
+   "day": -2,
+   "time": "09:14",
+   "kind": "new",
+   "text": "Dispute opened, alert sent to you",
+   "who": "Stripe"
+  },
+  {
+   "number": "1051",
+   "day": -3,
+   "time": "09:16",
+   "kind": "proof",
+   "text": "Proof collected and reply written",
+   "who": "ChargeGuard"
+  },
+  {
+   "number": "1051",
+   "day": -3,
+   "time": "09:14",
+   "kind": "new",
+   "text": "Dispute opened, alert sent to you",
+   "who": "Razorpay"
+  },
+  {
+   "number": "1022",
+   "day": -4,
+   "time": "09:16",
+   "kind": "proof",
+   "text": "Proof collected and reply written",
+   "who": "ChargeGuard"
+  },
+  {
+   "number": "1022",
+   "day": -4,
+   "time": "09:14",
+   "kind": "new",
+   "text": "Dispute opened, alert sent to you",
+   "who": "PayPal"
+  },
+  {
+   "number": "1039",
+   "day": -5,
+   "time": "09:16",
+   "kind": "proof",
+   "text": "Proof collected and reply written",
+   "who": "ChargeGuard"
+  },
+  {
+   "number": "1039",
+   "day": -5,
+   "time": "09:14",
+   "kind": "new",
+   "text": "Dispute opened, alert sent to you",
+   "who": "Stripe"
+  },
+  {
+   "number": "1048",
+   "day": -6,
+   "time": "09:16",
+   "kind": "proof",
+   "text": "Proof collected and reply written",
+   "who": "ChargeGuard"
+  },
+  {
+   "number": "1048",
+   "day": -6,
+   "time": "09:14",
+   "kind": "new",
+   "text": "Dispute opened, alert sent to you",
+   "who": "Razorpay"
+  },
+  {
+   "number": "0996",
+   "day": -7,
+   "time": "11:32",
+   "kind": "sent",
+   "text": "Reply approved and sent",
+   "who": "You"
+  },
+  {
+   "number": "0996",
+   "day": -10,
+   "time": "09:16",
+   "kind": "proof",
+   "text": "Proof collected and reply written",
+   "who": "ChargeGuard"
+  },
+  {
+   "number": "0996",
+   "day": -10,
+   "time": "09:14",
+   "kind": "new",
+   "text": "Dispute opened, alert sent to you",
+   "who": "Razorpay"
+  },
+  {
+   "number": "0981",
+   "day": -11,
+   "time": "16:05",
+   "kind": "sent",
+   "text": "Reply approved and sent",
+   "who": "You"
+  },
+  {
+   "number": "0947",
+   "day": -15,
+   "time": "17:25",
+   "kind": "won",
+   "text": "Decided in your favour",
+   "who": "Customer’s bank"
+  },
+  {
+   "number": "0981",
+   "day": -15,
+   "time": "09:16",
+   "kind": "proof",
+   "text": "Proof collected and reply written",
+   "who": "ChargeGuard"
+  },
+  {
+   "number": "0981",
+   "day": -15,
+   "time": "09:14",
+   "kind": "new",
+   "text": "Dispute opened, alert sent to you",
+   "who": "Stripe"
+  },
+  {
+   "number": "1009",
+   "day": -17,
+   "time": "10:21",
+   "kind": "sent",
+   "text": "Reply approved and sent",
+   "who": "You"
+  },
+  {
+   "number": "0932",
+   "day": -19,
+   "time": "14:18",
+   "kind": "lost",
+   "text": "Decided for the customer",
+   "who": "Customer’s bank"
+  },
+  {
+   "number": "0958",
+   "day": -21,
+   "time": "15:10",
+   "kind": "won",
+   "text": "Decided in your favour",
+   "who": "Customer’s bank"
+  },
+  {
+   "number": "1009",
+   "day": -21,
+   "time": "09:16",
+   "kind": "proof",
+   "text": "Proof collected and reply written",
+   "who": "ChargeGuard"
+  },
+  {
+   "number": "1009",
+   "day": -21,
+   "time": "09:14",
+   "kind": "new",
+   "text": "Dispute opened, alert sent to you",
+   "who": "PayPal"
+  },
+  {
+   "number": "0947",
+   "day": -33,
+   "time": "12:02",
+   "kind": "sent",
+   "text": "Reply approved and sent",
+   "who": "You"
+  },
+  {
+   "number": "0947",
+   "day": -36,
+   "time": "09:16",
+   "kind": "proof",
+   "text": "Proof collected and reply written",
+   "who": "ChargeGuard"
+  },
+  {
+   "number": "0947",
+   "day": -36,
+   "time": "09:14",
+   "kind": "new",
+   "text": "Dispute opened, alert sent to you",
+   "who": "Razorpay"
+  },
+  {
+   "number": "0932",
+   "day": -37,
+   "time": "10:37",
+   "kind": "sent",
+   "text": "Reply approved and sent",
+   "who": "You"
+  },
+  {
+   "number": "0958",
+   "day": -40,
+   "time": "09:48",
+   "kind": "sent",
+   "text": "Reply approved and sent",
+   "who": "You"
+  },
+  {
+   "number": "0932",
+   "day": -41,
+   "time": "09:16",
+   "kind": "proof",
+   "text": "Proof collected and reply written",
+   "who": "ChargeGuard"
+  },
+  {
+   "number": "0932",
+   "day": -41,
+   "time": "09:14",
+   "kind": "new",
+   "text": "Dispute opened, alert sent to you",
+   "who": "PayPal"
+  },
+  {
+   "day": -43,
+   "time": "18:20",
+   "kind": "edit",
+   "text": "Shipping policy updated",
+   "who": "You"
+  },
+  {
+   "number": "0958",
+   "day": -43,
+   "time": "09:16",
+   "kind": "proof",
+   "text": "Proof collected and reply written",
+   "who": "ChargeGuard"
+  },
+  {
+   "number": "0958",
+   "day": -43,
+   "time": "09:14",
+   "kind": "new",
+   "text": "Dispute opened, alert sent to you",
+   "who": "Razorpay"
+  },
+  {
+   "number": "0918",
+   "day": -58,
+   "time": "23:59",
+   "kind": "lost",
+   "text": "Reply date passed, lost by default",
+   "who": "Customer’s bank"
+  },
+  {
+   "number": "0918",
+   "day": -61,
+   "time": "09:00",
+   "kind": "warn",
+   "text": "Three reminders sent, no reply approved",
+   "who": "ChargeGuard"
+  },
+  {
+   "number": "0918",
+   "day": -68,
+   "time": "09:16",
+   "kind": "proof",
+   "text": "Proof collected and reply written",
+   "who": "ChargeGuard"
+  },
+  {
+   "number": "0918",
+   "day": -68,
+   "time": "09:14",
+   "kind": "new",
+   "text": "Dispute opened, alert sent to you",
+   "who": "Stripe"
+  }
+ ],
+ "policies": [
+  {
+   "id": "refunds",
+   "name": "Refunds and returns",
+   "text": "You can return any item within 30 days of delivery for a full refund.\n\nTell us first by email and we will send a free return label. Items must be unused and in their original packaging.\n\nRefunds go back to the original payment method within 7 working days of the item reaching us.",
+   "changed": -43
+  },
+  {
+   "id": "shipping",
+   "name": "Shipping",
+   "text": "Orders leave our store within 2 working days.\n\nDelivery takes 3 to 5 working days in India and 7 to 12 working days elsewhere. Every parcel is tracked, and orders above ₹2,000 need a signature.\n\nA parcel counts as delivered when the courier records it at the address on the order.",
+   "changed": -43
+  },
+  {
+   "id": "cancellations",
+   "name": "Cancellations",
+   "text": "You can cancel an order for free until it leaves our store.\n\nSubscriptions renew every month. Cancel at any time before the renewal date and you will not be charged again.",
+   "changed": -88
+  },
+  {
+   "id": "terms",
+   "name": "Terms of sale",
+   "text": "By placing an order you accept these terms, our refund policy and our shipping policy.\n\nProduct pages list the size, colour and material of every item. Colours can look slightly different from one screen to another.",
+   "changed": -88
+  }
+ ],
+ "results": [
+  {
+   "won": 2,
+   "lost": 0
+  },
+  {
+   "won": 5,
+   "lost": 1
+  },
+  {
+   "won": 4,
+   "lost": 1
+  },
+  {
+   "won": 2,
+   "lost": 2
+  },
+  {
+   "won": 3,
+   "lost": 2
+  },
+  {
+   "won": 2,
+   "lost": 1
+  }
+ ]
+}

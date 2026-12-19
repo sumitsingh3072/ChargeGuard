@@ -1,0 +1,45 @@
+[project]
+name = "chargeguard-api"
+version = "0.1.0"
+description = "ChargeGuard API: one dispute inbox across payment gateways"
+requires-python = ">=3.12"
+dependencies = [
+    "asyncpg>=0.32.0",
+    "cryptography>=51.0.1",
+    "fastapi>=0.168.1",
+    "fpdf2>=2.9.0",
+    "httpx>=0.29.0",
+    "pillow>=13.0.0",
+    "pydantic-settings>=2.16.4",
+    "pypdf>=7.4.0",
+    "python-multipart>=0.0.35",
+    "uvicorn>=0.58.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.7",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 140
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "ASYNC"]
+ignore = ["E501"]  # The formatter handles code. Long SQL and text stay readable on one line.
+
+[tool.ruff.lint.per-file-ignores]
+"tests/conftest.py" = ["E402"]  # Settings must be in place before the app loads.
+"tests/stand_in.py" = ["E402"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+addopts = "-q"
