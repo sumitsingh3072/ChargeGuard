@@ -76,7 +76,7 @@ npm run dev
 
 Open http://localhost:3000 and choose **Open the demo store**. This works without any keys. For accounts, Gemini, real test gateways and hosting, follow [the setup guide](docs/setup.md).
 
-GitHub Actions lints and builds the backend, the site and the Docker image on every push to `main` and every pull request.
+GitHub Actions lints and builds the site on every push to `main` and every pull request. The backend is linted and its Docker image built only when the backend changes.
 
 ## Folders
 

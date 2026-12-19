@@ -1,4 +1,4 @@
-name: Checks
+name: Frontend
 
 on:
   push:
@@ -15,24 +15,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  backend:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: backend
-    steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
-        with:
-          python-version: "3.13"
-          enable-cache: true
-      - run: uv sync --locked
-      - run: uv run ruff check .
-      - run: uv run ruff format --check .
-      - name: Build the image Railway will build
-        run: docker build -t chargeguard-api .
-
   frontend:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
