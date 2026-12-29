@@ -1,12 +1,9 @@
-FROM python:3.13-slim
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/uv
-WORKDIR /srv
-ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never PATH=/srv/.venv/bin:$PATH
+# One image for both Lambda functions. The API uses the default command; the worker's is app.aws.worker (see infra/template.yaml).
+FROM public.ecr.aws/lambda/python:3.13
+COPY --from=ghcr.io/astral-sh/uv:0.9 /uv /bin/uv
+WORKDIR ${LAMBDA_TASK_ROOT}
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-dev --no-cache
+RUN uv export --frozen --no-dev --no-emit-project -o /tmp/requirements.txt \
+ && uv pip install --system --no-cache --compile-bytecode -r /tmp/requirements.txt && rm /tmp/requirements.txt
 COPY app app
-COPY migrations migrations
-RUN useradd --no-create-home api
-USER api
-# One process: the job runner lives inside it. `exec` lets it finish running jobs when the host stops it.
-CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --timeout-graceful-shutdown 25"]
+CMD ["app.aws.api"]

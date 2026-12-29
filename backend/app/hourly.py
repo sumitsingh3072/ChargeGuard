@@ -1,8 +1,9 @@
-"""What the scheduler's hourly call does: look for missed disputes, send reminders, and clean up."""
+"""What the hourly timer does: look for missed disputes, send reminders, and clean up."""
 
+import asyncio
 from datetime import UTC, datetime, timedelta
 
-from app import jobs, mail
+from app import db, jobs, mail
 from app.cases import alert
 from app.db import connect, transaction
 from app.money import show
@@ -17,7 +18,7 @@ CLEAN_UP = [
 ]
 
 
-async def run() -> dict:
+async def run(deadline: float | None = None) -> dict:
     async with transaction() as conn:
         removed = await conn.fetchval("with gone as (delete from stores where expires_at < now() returning 1) select count(*) from gone")
         for statement in CLEAN_UP:
@@ -27,7 +28,7 @@ async def run() -> dict:
                and not exists (select from jobs j where j.kind = 'sync' and j.state in ('waiting', 'running') and j.payload = jsonb_build_object('connection', c.id))"""
         ):
             await jobs.add(conn, "sync", {"connection": c["id"]}, c["store_id"])
-    return {"demo_stores_removed": removed, "reminders": await _remind(), "jobs_run": await jobs.run_due()}
+    return {"demo_stores_removed": removed, "reminders": await _remind(), "jobs_run": await jobs.run_due(deadline)}
 
 
 async def _remind() -> int:
@@ -71,3 +72,15 @@ async def _remind() -> int:
 async def email(job: dict) -> None:
     p = job["payload"]
     await mail.send(p["to"], p["subject"], p["text"], p.get("key"))
+
+
+async def main() -> None:
+    import app.main  # noqa: F401  Loads every kind of job.
+
+    await db.start()
+    print(await run())
+    await db.stop()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

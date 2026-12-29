@@ -10,7 +10,7 @@ copy .env.example .env
 uv run uvicorn app.main:app --reload
 ```
 
-Any PostgreSQL works for local use. Tables are created on first start. Without Supabase keys only the demo store opens, and without a Gemini key replies come from a template.
+Any PostgreSQL works for local use. Tables are created on first start. Without a Neon Auth address only the demo store opens, and without a Gemini key replies come from a template.
 
 ## Check it
 
@@ -24,7 +24,7 @@ uv run ruff format --check .
 | Path | What it does |
 |---|---|
 | `app/main.py` | Addresses, sessions, size limits |
-| `app/auth.py`, `app/supabase.py` | Sign-in steps, calls to Supabase Auth |
+| `app/auth.py`, `app/neon_auth.py` | Sign-in steps, calls to Neon Auth |
 | `app/read.py` | Blocks a screen can ask for |
 | `app/actions.py` | Every change, and protection against repeated requests |
 | `app/cases.py`, `app/service.py` | Bringing disputes in, matching orders, drafting |
@@ -33,7 +33,8 @@ uv run ruff format --check .
 | `app/replies.py`, `app/packet.py` | Approve, undo, send, and the PDF for the bank |
 | `app/gateways/` | One file per gateway, same interface |
 | `app/jobs.py`, `app/hourly.py` | Job queue in PostgreSQL, hourly check |
-| `migrations/` | Numbered SQL files, run once each at start |
+| `app/aws.py` | The two AWS Lambda functions: API and worker |
+| `migrations/` | Numbered SQL files, run once each: at start on your computer, before each deploy online |
 
 ## Adding a gateway
 

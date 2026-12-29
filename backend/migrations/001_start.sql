@@ -13,7 +13,7 @@ create table stores (
   created_at timestamptz not null default now()
 );
 
--- Supabase Auth keeps emails and passwords. The id is the one it gave the person.
+-- Neon Auth keeps emails and passwords. The id is the one it gave the person.
 create table users (
   id uuid primary key,
   store_id text not null unique references stores on delete cascade,

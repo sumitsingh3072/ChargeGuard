@@ -1,4 +1,4 @@
-"""Accounts and sessions. POST /v1/auth. Supabase checks who someone is, then this API gives the browser its own cookie."""
+"""Accounts and sessions. POST /v1/auth. Neon Auth checks who someone is, then this API gives the browser its own cookie."""
 
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Literal
@@ -7,7 +7,7 @@ from uuid import UUID
 from fastapi import Request, Response
 from pydantic import Field, StringConstraints
 
-from app import demo, supabase
+from app import demo, neon_auth
 from app.actions import Email, Short
 from app.config import settings
 from app.db import Conn, connect, transaction
@@ -17,7 +17,7 @@ from app.security import limit, new_token, token_hash
 
 COOKIE = "cg_session"
 STAY = timedelta(days=30)
-Password = Annotated[str, StringConstraints(min_length=8, max_length=72)]  # Supabase reads 72 characters at most.
+Password = Annotated[str, StringConstraints(min_length=8, max_length=72)]
 Code = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^\d{6,10}$")]
 
 CHECK_EMAIL = {"status": "check_email"}
@@ -113,14 +113,14 @@ async def _end(conn: Conn, request: Request) -> None:
 
 
 async def _enter(request: Request, response: Response, signed_in: dict, end_others: bool = False) -> dict:
-    """Signs in the person Supabase confirmed. Their store is made the first time they come here."""
+    """Signs in the person Neon Auth confirmed. Their store is made the first time they come here."""
     person = signed_in["user"]
     user, email = UUID(person["id"]), person["email"]
     async with transaction() as conn:
         await conn.execute("select pg_advisory_xact_lock(hashtext($1))", person["id"])  # Two tabs must not make two stores.
         store = await conn.fetchval("select store_id from users where id = $1", user)
         if not store:
-            name = str((person.get("user_metadata") or {}).get("name") or email.split("@")[0]).strip()[:100]
+            name = str(person.get("name") or email.split("@")[0]).strip()[:100]
             store = await demo.new_store(conn, f"{name}’s store", name, email)
             await conn.execute("insert into users (id, store_id) values ($1, $2)", user, store)
         if end_others:
@@ -147,33 +147,33 @@ async def run(ask, request: Request, response: Response, ip: str) -> dict:
         case SignUp():
             await _limit((f"signup:{ip}", 10, 3600))
             try:
-                answer = await supabase.sign_up(email, ask.password, ask.name)
-            except supabase.Refused as e:
-                if e.code == "weak_password":
+                answer = await neon_auth.sign_up(email, ask.password, ask.name)
+            except neon_auth.Refused as e:
+                if e.code.startswith("PASSWORD_"):
                     raise _weak() from e
-                if e.code in ("user_already_exists", "email_exists"):
+                if e.code.startswith("USER_ALREADY_EXISTS"):
                     raise Problem(
                         409, "taken", "This email already has an account.", {"email": "This email already has an account. Log in instead."}
                     ) from e
                 raise Problem(422, "invalid", "This email can’t be used.", {"email": "Try a different email address"}) from e
-            # Supabase signs people in at once when its email check is turned off.
-            return await _enter(request, response, answer) if answer.get("access_token") else CHECK_EMAIL
+            # Neon Auth signs people in at once when its email check is turned off.
+            return await _enter(request, response, answer) if answer.get("token") else CHECK_EMAIL
 
         case ConfirmEmail():
             await _limit((f"code:{ip}", 30, 3600), (f"code:{email}", 10, 3600))
-            return await _enter(request, response, await _check_code(email, ask.code, "signup"))
+            return await _enter(request, response, await _with_code(neon_auth.confirm(email, ask.code)))
 
         case ResendEmail():
             await _limit((f"resend:{ip}", 10, 3600), (f"resend:{email}", 5, 3600))
-            return await _same_answer(supabase.resend(email))
+            return await _same_answer(neon_auth.resend(email))
 
         case LogIn():
             await _limit((f"login:{ip}", 30, 900), (f"login:{email}", 10, 900))
             try:
-                answer = await supabase.log_in(email, ask.password)
-            except supabase.Refused as e:
-                if e.code == "email_not_confirmed":
-                    return await _same_answer(supabase.resend(email))
+                answer = await neon_auth.log_in(email, ask.password)
+            except neon_auth.Refused as e:
+                if e.code == "EMAIL_NOT_VERIFIED":
+                    return await _same_answer(neon_auth.resend(email))
                 raise Problem(401, "wrong", "That email and password don’t match.") from e
             return await _enter(request, response, answer)
 
@@ -185,20 +185,15 @@ async def run(ask, request: Request, response: Response, ip: str) -> dict:
 
         case AskReset():
             await _limit((f"reset:{ip}", 10, 3600), (f"reset:{email}", 5, 3600))
-            return await _same_answer(supabase.ask_reset(email))
+            return await _same_answer(neon_auth.ask_reset(email))
 
         case SetPassword():
             await _limit((f"code:{ip}", 30, 3600), (f"code:{email}", 10, 3600))
-            answer = await _check_code(email, ask.code, "recovery")
+            await _with_code(neon_auth.reset(email, ask.code, ask.password))
             try:
-                await supabase.change_password(answer["access_token"], ask.password)
-            except supabase.Refused as e:
-                if e.code != "same_password":  # Already what they asked for.
-                    raise _weak() from e
-            try:
-                await supabase.log_out_everywhere(answer["access_token"])
-            except (supabase.Refused, Problem):
-                pass  # The new password is saved, which matters more.
+                answer = await neon_auth.log_in(email, ask.password)
+            except neon_auth.Refused as e:
+                raise Problem(401, "wrong", "Your password is changed. Log in with it.") from e
             return await _enter(request, response, answer, end_others=True)
 
         case OpenDemo():
@@ -212,10 +207,12 @@ async def run(ask, request: Request, response: Response, ip: str) -> dict:
             return {"status": "signed_in", "next": "/dashboard"}
 
 
-async def _check_code(email: str, code: str, kind: str) -> dict:
+async def _with_code(checking):
     try:
-        return await supabase.check_code(email, code, kind)
-    except supabase.Refused as e:
+        return await checking
+    except neon_auth.Refused as e:
+        if e.code.startswith("PASSWORD_"):
+            raise _weak() from e
         raise Problem(410, "code_expired", "That code is wrong or has expired.", {"code": "Wrong or expired. Ask for a new one."}) from e
 
 
@@ -223,6 +220,6 @@ async def _same_answer(sending) -> dict:
     """Says the same thing whether or not the account exists, so nobody can find out who has one."""
     try:
         await sending
-    except supabase.Refused:
+    except neon_auth.Refused:
         pass
     return CHECK_EMAIL

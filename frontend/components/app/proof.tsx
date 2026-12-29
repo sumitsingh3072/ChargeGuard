@@ -75,7 +75,7 @@ export function ProofList({ dispute: d }: { dispute: Case }) {
       {open && <Button variant="quiet" size="sm" className="mt-2 -ml-3" onClick={() => ask("")}><Plus /> Add another file</Button>}
 
       <Modal open={adding !== null} onClose={() => setAdding(null)} title={adding || "Add a file"} text={adding ? "The bank looks for this in a case like yours." : "Anything that backs up your side."}>
-        <FileDrop title={busy ? "Adding your file" : "Choose a file or drop it here"} hint="Photo, PDF or screenshot, 5 MB at most" accept="image/jpeg,image/png,image/webp,.pdf" onFile={add} />
+        <FileDrop title={busy ? "Adding your file" : "Choose a file or drop it here"} hint="Photo, PDF or screenshot, 4 MB at most" accept="image/jpeg,image/png,image/webp,.pdf" onFile={add} />
         {failed && <p role="alert" className="text-sm text-destructive">{failed}</p>}
         {d.sample && <Button variant="quiet" busy={busy} onClick={async () => add(await samplePhoto())}>Use a sample file</Button>}
       </Modal>

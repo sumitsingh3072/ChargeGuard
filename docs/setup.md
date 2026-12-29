@@ -2,48 +2,57 @@
 
 What to do by hand, in order. Use test keys only. Never paste a key into a chat or commit it.
 
-For local work, put the values in `backend/.env` (copy `backend/.env.example`). Online, add them as variables in Railway.
+## 1. Neon (database and sign-in)
 
-## 1. Supabase, shared with Proofed
+1. console.neon.tech: create a project named `chargeguard` in **AWS Asia Pacific (Singapore)**, with **Postgres database** and **Better Auth** (Neon Auth) turned on.
+2. **Connect**: copy the connection string. This is `DATABASE_URL`. With or without "Pooled connection" both work, as the API always uses the direct address.
+3. **Auth**: copy the Auth URL (it ends in `/auth`). This is `NEON_AUTH_BASE_URL`.
+4. In the Auth settings, turn on email verification at sign-up, by **verification code**, not link.
+5. Under trusted domains, add the site's address, for example `https://chargeguard.sumitsingh.org`, with no slash at the end. Sign-in fails without it.
 
-Yes, one project works for both. ChargeGuard keeps its tables in its own schema, `chargeguard`, and creates them on first start.
+ChargeGuard keeps its tables in its own schema, `chargeguard`. The deploy creates them.
 
-1. Open your Proofed project in Supabase.
-2. **Connect**, then **Session pooler** (port 5432). Copy the address into `DATABASE_URL` and fill in the database password. Port 6543 will not work.
-3. **Project Settings, API keys.** Copy the project URL into `SUPABASE_URL` and the `anon` (or publishable) key into `SUPABASE_ANON_KEY`. The `service_role` key is not needed.
-4. **Authentication, Emails.** Both the **Confirm signup** and **Reset password** templates must contain `{{ .Token }}`. Proofed already changed the first one. Change the second one now, for example: `Your code is {{ .Token }}`.
-5. Keep **Confirm email** turned on.
-6. Do not add `chargeguard` to the exposed schemas under **Data API**. Only the API should reach it.
+## 2. AWS (once per account)
 
-What sharing means:
+Sign in to the AWS console, pick the region **Singapore (ap-southeast-1)**, open **CloudShell**, and paste:
 
-- One account works in both apps. Changing the password in one changes it in the other.
-- Someone who already has a Proofed account should press **Log in** in ChargeGuard, not sign up.
-- Pausing sign-ups in Proofed pauses them in ChargeGuard too.
-- Deleting a login in Supabase removes it from both apps.
-- Email templates, the 500 MB of space and the 15 pooled connections are shared. ChargeGuard uses at most 4 connections and 150 MB of files.
-- Supabase’s built-in email only reaches members of your own Supabase team, a few per hour. For other people, add your own sender under **Authentication, Emails, SMTP Settings**. The demo store needs no email.
-
-## 2. Gemini
-
-1. Create a key at https://aistudio.google.com/apikey and put it in `GEMINI_API_KEY`.
-2. The daily limit belongs to the Google project. Use a different Google project from Proofed’s if they should not share it.
-
-On the free tier Google may use what you send to improve its products, so keep to test data. The sample disputes never go to Gemini.
-
-## 3. Secrets
-
-Make two different values for `SECRET_KEY` and `JOB_SECRET`. Run this twice:
-
-```
-python -c "import secrets; print(secrets.token_urlsafe(48))"
+```bash
+curl -fsSL https://raw.githubusercontent.com/sumitsingh3072/ChargeGuard/main/infra/bootstrap.yaml -o chargeguard.yaml && aws cloudformation deploy --stack-name chargeguard-bootstrap --template-file chargeguard.yaml --capabilities CAPABILITY_NAMED_IAM --parameter-overrides GitHubOwner=sumitsingh3072 GitHubRepo=ChargeGuard CreateGitHubProvider=false && aws cloudformation describe-stacks --stack-name chargeguard-bootstrap --query "Stacks[0].Outputs[0].OutputValue" --output text
 ```
 
-Keep `SECRET_KEY` safe. If it changes, saved gateway keys can’t be read and everyone has to connect again.
+The last line printed is `AWS_ROLE_ARN`. Only this repository's `main` branch can use that role, and no AWS keys are stored anywhere.
 
-## 4. Run it on your computer
+`CreateGitHubProvider=false` is for an account where another project has already connected GitHub. In a new account, leave it out.
 
-Set `SITE_URL=http://localhost:3000` in `backend/.env`, then in two terminals:
+## 3. GitHub (Settings, Secrets and variables, Actions)
+
+| Secrets tab | Value |
+|---|---|
+| `DATABASE_URL` | from step 1 |
+| `NEON_AUTH_BASE_URL` | from step 1 |
+| `SECRET_KEY` | a random string of 32 characters or more. Keep it safe: if it changes, saved gateway keys can’t be read and everyone has to connect again |
+| `GEMINI_API_KEY` | from https://aistudio.google.com/apikey. Without it, replies come from a template |
+| `RESEND_API_KEY` | optional, for alert emails. See step 7 |
+
+| Variables tab | Value |
+|---|---|
+| `AWS_ROLE_ARN` | from step 2 |
+| `SITE_URL` | the site's address, for example `https://chargeguard.sumitsingh.org`. Requests from any other site are refused |
+| `MAIL_FROM`, `AWS_REGION`, `PROJECT_NAME` | optional |
+
+Then **Actions, Backend, Run workflow**. The finished run's summary shows the API address.
+
+On the free tier Google may use what you send to Gemini to improve its products, so keep to test data. The sample disputes never go to Gemini.
+
+## 4. Vercel
+
+1. Import the repository with root directory `frontend`.
+2. Add `API_URL` with the API address from step 3, then deploy. After changing it, deploy again, as it is read when the site is built.
+3. **Settings, Domains**: add the site's address, and create the DNS record Vercel shows.
+
+## 5. Run it on your computer
+
+Copy `backend/.env.example` to `backend/.env`, then in two terminals:
 
 ```
 cd backend
@@ -55,37 +64,19 @@ cd frontend
 npm run dev
 ```
 
-Open http://localhost:3000.
-
-## 5. Put it online
-
-**API on Railway**
-
-1. New project from your GitHub repository, with root directory `backend`. It picks up the Dockerfile and `railway.json`.
-2. Choose the region closest to your Supabase project.
-3. Add the variables from `.env.example`. Set `SITE_URL` to the Vercel address without a slash at the end, and `PUBLIC_URL` to the address Railway gives you.
-
-**Site on Vercel**
-
-1. Import the repository with root directory `frontend`.
-2. Add `API_URL` with the Railway address, then deploy. After changing it, deploy again, as it is read when the site is built.
-
-If you add your own domain later, change `SITE_URL` to match. Requests from any other address are refused.
-
-**Hourly check on cron-job.org**
-
-1. New job, every hour, method `POST`, address `https://<railway address>/v1/jobs/run`.
-2. Add a header: `Authorization` with the value `Bearer <JOB_SECRET>`.
-
-It finds missed disputes, sends reminders and deletes old demo stores. It also keeps the Supabase project from pausing.
+Open http://localhost:3000. Jobs run inside the API here, so no queue is needed. To run the hourly check by hand, use `uv run python -m app.hourly`.
 
 ## 6. Connect a gateway
 
 Do this in the app, with your own account. A demo store only takes demo details.
 
-- **PayPal:** developer.paypal.com, **Sandbox, Apps & Credentials**. Copy the client ID and secret. Updates are set up for you once `PUBLIC_URL` is online. To make a dispute, pay with a sandbox buyer account, then open one in the sandbox Resolution Centre.
+- **PayPal:** developer.paypal.com, **Sandbox, Apps & Credentials**. Copy the client ID and secret. Updates are set up for you once the site is online. To make a dispute, pay with a sandbox buyer account, then open one in the sandbox Resolution Centre.
 - **Razorpay:** dashboard in test mode, **Account & Settings, API Keys**. After connecting, press **Get updates the moment they happen** in ChargeGuard and copy the two values into Razorpay’s webhook page.
 
 ## 7. Alert emails (optional)
 
 Create a key at resend.com and set `RESEND_API_KEY`. Without your own domain, Resend only delivers to your own address. With one, also set `MAIL_FROM`.
+
+## Moving to another AWS account
+
+Repeat step 2 there, change `AWS_ROLE_ARN` in GitHub, run the workflow, and set the new API address in Vercel. The data stays in Neon. Webhook addresses don't change, because they go through the site. Then delete the `chargeguard` stack in the old account, so its hourly check stops.

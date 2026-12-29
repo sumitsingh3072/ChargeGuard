@@ -1,5 +1,7 @@
 # ChargeGuard backend
 
+> The hosting has changed since this was written: the API and a worker run on AWS Lambda, and the database and sign-in are on Neon, in a project of their own. Where this page says Railway, Supabase, cron-job.org or `POST /v1/jobs/run`, see [setup.md](setup.md) for what is used now. Uploads are 4 MB at most.
+
 Status: built and tested with stand-ins for the outside services. No real PayPal, Razorpay, Supabase or Gemini call has been made yet. To run it, see [setup.md](setup.md).
 
 ## In short

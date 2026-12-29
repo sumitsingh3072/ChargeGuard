@@ -1,4 +1,3 @@
-import hmac
 import logging
 from contextlib import asynccontextmanager
 from typing import Annotated, Literal
@@ -8,7 +7,7 @@ from fastapi import Body, Depends, FastAPI, File, Form, Header, Request, Respons
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from app import actions, auth, db, files, hourly, jobs, sheets, webhooks
+from app import actions, auth, db, files, jobs, sheets, webhooks
 from app import read as reading
 from app.config import settings
 from app.errors import NOT_FOUND, Problem
@@ -22,6 +21,7 @@ logging.getLogger("httpx").setLevel(logging.WARNING)  # Its lines would hold dis
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await db.start()
+    await db.migrate()
     jobs.wake()
     yield
     await jobs.stop()
@@ -47,11 +47,11 @@ async def on_invalid(request: Request, e: RequestValidationError) -> JSONRespons
 async def guard(request: Request, call_next) -> Response:
     """Refuses changes sent from other websites, and bodies that are too large."""
     origin = request.headers.get("origin")
-    if request.method == "POST" and origin and origin != settings().site_url.rstrip("/"):
+    if request.method == "POST" and origin and origin != settings().site_url:
         return JSONResponse(Problem(403, "wrong_site").body(), 403)
     size = request.headers.get("content-length", "0")
     if not size.isdigit() or int(size) > files.MOST_BYTES + 100_000:
-        return JSONResponse(Problem(413, "too_large", "Files can be 5 MB at most.").body(), 413)
+        return JSONResponse(Problem(413, "too_large", "Files can be 4 MB at most.").body(), 413)
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers.setdefault("Cache-Control", "no-store")
@@ -72,7 +72,7 @@ class BodyLimit:
             message = await receive()
             read += len(message.get("body", b""))
             if read > files.MOST_BYTES + 100_000:
-                raise Problem(413, "too_large", "Files can be 5 MB at most.")
+                raise Problem(413, "too_large", "Files can be 4 MB at most.")
             return message
 
         await self.app(scope, counted if scope["type"] == "http" else receive, send)
@@ -83,7 +83,8 @@ app.add_middleware(BodyLimit)
 
 def ip_of(request: Request) -> str:
     """The visitor's address as Vercel reports it. It can be faked by calling this API directly, so limits also count per account and in total."""
-    forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+    # Lambda may replace x-forwarded-for with the address of the Vercel server that called it.
+    forwarded = (request.headers.get("x-vercel-forwarded-for") or request.headers.get("x-forwarded-for", "")).split(",")[0].strip()
     return (forwarded or (request.client.host if request.client else "unknown"))[:60]
 
 
@@ -91,7 +92,7 @@ def ip_of(request: Request) -> str:
 async def health() -> dict:
     async with db.connect() as conn:
         await conn.fetchval("select 1")
-    return {"status": "ok"}
+    return {"status": "ok", "commit": settings().commit_sha}
 
 
 @app.post("/v1/auth")
@@ -143,7 +144,7 @@ async def upload(
 ) -> dict:
     data = await file.read(files.MOST_BYTES + 1)
     if len(data) > files.MOST_BYTES:
-        raise Problem(413, "too_large", "Files can be 5 MB at most.")
+        raise Problem(413, "too_large", "Files can be 4 MB at most.")
     file_name = (file.filename or "file").replace("\\", "/").rsplit("/", 1)[-1][-120:]
     if purpose == "orders":
         if b"\x00" in data[:4000]:
@@ -177,10 +178,3 @@ async def webhook(service: Literal["razorpay", "paypal"], connection: str, reque
     answer = await webhooks.receive(service, connection, request)
     jobs.wake()
     return answer
-
-
-@app.post("/v1/jobs/run")
-async def run_jobs(authorization: Annotated[str, Header()] = "") -> dict:
-    if not hmac.compare_digest(authorization.encode(), f"Bearer {settings().job_secret}".encode()):
-        raise Problem(401, "signed_out")
-    return await hourly.run()

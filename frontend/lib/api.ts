@@ -336,7 +336,7 @@ export async function markSent(id: string) {
 export interface SheetCheck { file: string | null; name: string; orders: number; found: string[]; missing: string[]; ok: boolean }
 
 function upload<T>(file: File, fields: Record<string, string>) {
-  if (file.size > 5 * 1024 * 1024) throw new ApiError("too_large", "Files can be 5 MB at most.");
+  if (file.size > 4 * 1024 * 1024) throw new ApiError("too_large", "Files can be 4 MB at most.");
   const body = new FormData();
   for (const [name, value] of Object.entries(fields)) body.set(name, value);
   body.set("file", file);

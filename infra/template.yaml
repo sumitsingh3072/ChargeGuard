@@ -1,0 +1,141 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: ChargeGuard backend - API and worker functions, job queue and hourly timer. Deployed by .github/workflows/backend.yml.
+
+Parameters:
+  ProjectName: { Type: String, Default: chargeguard }
+  ImageUri: { Type: String }
+  CommitSha: { Type: String }
+  SiteUrl: { Type: String, Description: The website. Requests from any other site are refused }
+  DatabaseUrl: { Type: String, NoEcho: true }
+  NeonAuthBaseUrl: { Type: String }
+  SecretKey: { Type: String, NoEcho: true }
+  GeminiApiKey: { Type: String, NoEcho: true, Default: "" }
+  GeminiModel: { Type: String, Default: gemini-flash-latest }
+  ResendApiKey: { Type: String, NoEcho: true, Default: "" }
+  MailFrom: { Type: String, Default: "ChargeGuard <onboarding@resend.dev>" }
+
+Resources:
+  FailedJobs:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub "${ProjectName}-jobs-failed"
+      MessageRetentionPeriod: 1209600
+
+  Jobs:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub "${ProjectName}-jobs"
+      VisibilityTimeout: 960 # longer than the worker's 900 s
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt FailedJobs.Arn
+        maxReceiveCount: 5
+
+  ApiLogs:
+    Type: AWS::Logs::LogGroup
+    Properties: { LogGroupName: !Sub "/aws/lambda/${ProjectName}-api", RetentionInDays: 14 }
+
+  WorkerLogs:
+    Type: AWS::Logs::LogGroup
+    Properties: { LogGroupName: !Sub "/aws/lambda/${ProjectName}-worker", RetentionInDays: 14 }
+
+  Api:
+    Type: AWS::Lambda::Function
+    DependsOn: ApiLogs
+    Properties:
+      FunctionName: !Sub "${ProjectName}-api"
+      PackageType: Image
+      Code: { ImageUri: !Ref ImageUri }
+      Architectures: [x86_64]
+      Role: !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/${ProjectName}-function"
+      MemorySize: 1024
+      Timeout: 60
+      Environment:
+        Variables:
+          DATABASE_URL: !Ref DatabaseUrl
+          NEON_AUTH_BASE_URL: !Ref NeonAuthBaseUrl
+          SECRET_KEY: !Ref SecretKey
+          SITE_URL: !Ref SiteUrl
+          SQS_QUEUE_URL: !Ref Jobs
+          GEMINI_API_KEY: !Ref GeminiApiKey
+          GEMINI_MODEL: !Ref GeminiModel
+          RESEND_API_KEY: !Ref ResendApiKey
+          MAIL_FROM: !Ref MailFrom
+          COMMIT_SHA: !Ref CommitSha
+
+  Worker:
+    Type: AWS::Lambda::Function
+    DependsOn: WorkerLogs
+    Properties:
+      FunctionName: !Sub "${ProjectName}-worker"
+      PackageType: Image
+      Code: { ImageUri: !Ref ImageUri }
+      ImageConfig: { Command: [app.aws.worker] }
+      Architectures: [x86_64]
+      Role: !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/${ProjectName}-function"
+      MemorySize: 1024
+      Timeout: 900
+      Environment:
+        Variables: # same as the API's
+          DATABASE_URL: !Ref DatabaseUrl
+          NEON_AUTH_BASE_URL: !Ref NeonAuthBaseUrl
+          SECRET_KEY: !Ref SecretKey
+          SITE_URL: !Ref SiteUrl
+          SQS_QUEUE_URL: !Ref Jobs
+          GEMINI_API_KEY: !Ref GeminiApiKey
+          GEMINI_MODEL: !Ref GeminiModel
+          RESEND_API_KEY: !Ref ResendApiKey
+          MAIL_FROM: !Ref MailFrom
+          COMMIT_SHA: !Ref CommitSha
+
+  WorkerTrigger:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      EventSourceArn: !GetAtt Jobs.Arn
+      FunctionName: !Ref Worker
+      BatchSize: 1
+      ScalingConfig: { MaximumConcurrency: 2 }
+
+  Hourly:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: !Sub "${ProjectName}-hourly"
+      Description: Missed disputes, reminders and clean-up
+      ScheduleExpression: rate(1 hour)
+      Targets:
+        - { Id: worker, Arn: !GetAtt Worker.Arn }
+
+  HourlyPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Worker
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt Hourly.Arn
+
+  # Public address: the app checks the session cookie on every request itself.
+  ApiUrl:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !Ref Api
+      AuthType: NONE
+
+  ApiUrlPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Api
+      Action: lambda:InvokeFunctionUrl
+      Principal: "*"
+      FunctionUrlAuthType: NONE
+
+  ApiInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Api
+      Action: lambda:InvokeFunction
+      Principal: "*"
+      InvokedViaFunctionUrl: true
+
+Outputs:
+  ApiUrl:
+    Description: Save in Vercel as API_URL
+    Value: !GetAtt ApiUrl.FunctionUrl

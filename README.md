@@ -30,14 +30,15 @@ When a customer disputes a payment, the store has a few days to answer with proo
 
 ## How it's built
 
-![Architecture: the browser talks to one FastAPI service, which uses Supabase for data and sign-in](docs/architecture.svg)
+![Architecture: the browser talks to one FastAPI service, which uses Neon for data and sign-in](docs/architecture.svg)
 
 | Part | Made with |
 |---|---|
 | Site | Next.js 15, React 19, Tailwind CSS 4 |
 | API | Python, FastAPI, asyncpg |
-| Data, files, job queue | PostgreSQL on Supabase |
-| Sign-in | Supabase Auth, called by the API only |
+| Data, files, job queue | PostgreSQL on Neon |
+| Sign-in | Neon Auth, called by the API only |
+| Hosting | Vercel for the site, AWS Lambda for the API and its worker |
 | Replies | Gemini |
 
 It is made to fit in free hosting, so it stays small:
@@ -46,7 +47,7 @@ It is made to fit in free hosting, so it stays small:
 - **One read per screen.** A screen names the blocks it needs in `POST /v1/read`, and only those come back.
 - **Safe to repeat.** The same action or webhook arriving twice runs once.
 - **Gateway keys are encrypted**, and sign-in tokens never reach the browser's code.
-- **It can sleep.** The container uses about 90 MB of memory, and an hourly call picks up anything it missed.
+- **It can sleep.** Nothing runs between requests. A message in a queue wakes the worker when a job is due, and an hourly check picks up anything it missed.
 
 More in [the backend design](docs/backend-plan.md).
 

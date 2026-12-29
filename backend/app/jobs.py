@@ -1,10 +1,18 @@
-"""A small job queue in PostgreSQL. Jobs are saved in the same transaction as the change that needs them, and run inside this service."""
+"""A small job queue in PostgreSQL. Jobs are saved in the same transaction as the change that needs them, and run inside this service.
+
+On AWS a frozen function can't run anything later, so `wake` sends a message instead and the worker function (app/aws.py) runs what is due.
+The table stays the truth: a lost message only means the hourly check picks the job up."""
 
 import asyncio
 import logging
+import time
 from collections.abc import Awaitable, Callable
 from datetime import timedelta
+from functools import lru_cache
 
+import boto3
+
+from app.config import settings
 from app.db import Conn, connect
 
 log = logging.getLogger(__name__)
@@ -19,6 +27,7 @@ _handlers: dict[str, Handler] = {}
 _gives_up: dict[str, Handler] = {}
 _running: set[asyncio.Task] = set()
 _timer: asyncio.TimerHandle | None = None
+_delays: set[int] = set()  # When the jobs added since the last `wake` are due, in seconds.
 
 
 class GiveUp(Exception):
@@ -44,6 +53,7 @@ def gives_up(kind: str):
 
 
 async def add(conn: Conn, kind: str, payload: dict, store: str | None = None, after: int = 0) -> int:
+    _delays.add(after)
     return await conn.fetchval(
         "insert into jobs (store_id, kind, payload, due_at) values ($1, $2, $3, now() + make_interval(secs => $4)) returning id",
         store,
@@ -88,6 +98,7 @@ async def _run(job: dict) -> None:
             "Job %s %s failed on try %s: %s", job["id"], job["kind"], job["tries"], type(e).__name__, exc_info=not isinstance(e, GiveUp)
         )
         if not last:
+            _delays.add(WAITS[job["tries"] - 1])
             return await _finish(job, "waiting", str(e)[:500], WAITS[job["tries"] - 1])
         if job["kind"] in _gives_up:
             await _gives_up[job["kind"]]({**job, "exception": e})
@@ -95,13 +106,18 @@ async def _run(job: dict) -> None:
     await _finish(job, "done")
 
 
-async def run_due() -> int:
-    """Runs everything that is due now, one after another."""
+async def run_due(deadline: float | None = None) -> int:
+    """Runs everything that is due now, one after another. `deadline` is a time.monotonic() value: a job that may not finish by then is left."""
     done = 0
-    while job := await _claim():
+    while True:
+        if deadline and time.monotonic() + TIME_LIMIT > deadline:
+            _delays.add(0)
+            return done
+        if not (job := await _claim()):
+            _delays.discard(0)
+            return done
         await _run(job)
         done += 1
-    return done
 
 
 async def _work() -> None:
@@ -115,9 +131,28 @@ async def _work() -> None:
         log.exception("The job runner stopped. The next call starts it again.")
 
 
+@lru_cache
+def _sqs():
+    return boto3.client("sqs")
+
+
+def _announce() -> None:
+    """One message for each moment a new job is due. The change is already saved, so a failure here must not look like one."""
+    delays = [d for d in _delays if d <= 900]  # SQS waits 15 minutes at most. The hourly check covers the rest.
+    _delays.clear()
+    for delay in delays:
+        try:
+            # A second extra, so the job is surely due when the message arrives.
+            _sqs().send_message(QueueUrl=settings().sqs_queue_url, MessageBody="{}", DelaySeconds=min(delay and delay + 1, 900))
+        except Exception:
+            log.exception("The worker could not be told about a job. The hourly check runs it.")
+
+
 def wake(after: float = 0) -> None:
     """Starts the runner now or later. Nothing polls in between, so the host can sleep."""
     global _timer
+    if settings().sqs_queue_url:
+        return _announce()
     loop = asyncio.get_running_loop()
     if after > 0:
         if after > 900:

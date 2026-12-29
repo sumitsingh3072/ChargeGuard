@@ -1,4 +1,4 @@
-"""Uploads. Files live in PostgreSQL: they are 5 MB at most, few per store, and this keeps hosting to one service and one database."""
+"""Uploads. Files live in PostgreSQL: they are 4 MB at most, few per store, and this keeps hosting to one service and one database."""
 
 import asyncio
 import io
@@ -12,9 +12,9 @@ from app.errors import Problem
 
 log = logging.getLogger(__name__)
 
-MOST_BYTES = 5 * 1024 * 1024
+MOST_BYTES = 4 * 1024 * 1024  # Lambda takes 6 MB per request, and files grow by a third on the way in.
 MOST_PER_STORE = 25 * 1024 * 1024
-MOST_IN_ALL = 150 * 1024 * 1024  # A free Supabase project stops taking changes at 500 MB, and other apps may share it.
+MOST_IN_ALL = 150 * 1024 * 1024  # A free Neon project holds 500 MB.
 Image.MAX_IMAGE_PIXELS = 50_000_000
 
 _STARTS = [(b"\xff\xd8\xff", "image/jpeg"), (b"\x89PNG\r\n\x1a\n", "image/png"), (b"%PDF-", "application/pdf")]

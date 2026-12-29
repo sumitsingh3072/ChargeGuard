@@ -5,10 +5,12 @@ description = "ChargeGuard API: one dispute inbox across payment gateways"
 requires-python = ">=3.12"
 dependencies = [
     "asyncpg>=0.32.0",
+    "boto3>=1.45.9",
     "cryptography>=51.0.1",
     "fastapi>=0.168.1",
     "fpdf2>=2.9.0",
     "httpx>=0.29.0",
+    "mangum>=0.22.0",
     "pillow>=13.0.0",
     "pydantic-settings>=2.16.4",
     "pypdf>=7.4.0",
