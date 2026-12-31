@@ -20,13 +20,18 @@ class Refused(Exception):
 
 
 async def _call(path: str, body: dict) -> dict:
+    return (await _ask("POST", path, json=body))[0]
+
+
+async def _ask(method: str, path: str, cookie: str = "", **sent) -> tuple[dict, httpx.Response]:
     base = settings().neon_auth_base_url
     if not base:
         raise Problem(503, "no_accounts", "Accounts aren’t set up here yet. You can still open the demo store.")
     try:
         async with httpx.AsyncClient(timeout=12, transport=transport) as http:
             # Neon only answers sites on its list of trusted domains.
-            answer = await http.post(f"{base.rstrip('/')}/{path}", headers={"Origin": settings().site_url}, json=body)
+            headers = {"Origin": settings().site_url} | ({"Cookie": cookie} if cookie else {})
+            answer = await http.request(method, f"{base.rstrip('/')}/{path}", headers=headers, **sent)
         data = answer.json() if answer.content else {}
     except (httpx.HTTPError, ValueError) as e:
         raise Problem(503, "unreachable", DOWN) from e
@@ -37,7 +42,7 @@ async def _call(path: str, body: dict) -> dict:
         raise Problem(503, "unreachable", DOWN)
     if answer.is_error:
         raise Refused(code)
-    return data or {}
+    return data or {}, answer
 
 
 async def sign_up(email: str, password: str, name: str) -> dict:
@@ -64,3 +69,24 @@ async def ask_reset(email: str) -> None:
 
 async def reset(email: str, code: str, password: str) -> None:
     await _call("email-otp/reset-password", {"email": email, "otp": code, "password": password})
+
+
+async def google_start() -> tuple[str, str]:
+    """Google's address to send the browser to, and the cookies that prove the same browser came back."""
+    back = f"{settings().site_url}/google"
+    body = {"provider": "google", "callbackURL": back, "errorCallbackURL": back, "disableRedirect": True}
+    data, answer = await _ask("POST", "sign-in/social", json=body)
+    pairs = [c.split(";", 1)[0].strip() for c in answer.headers.get_list("set-cookie")]
+    proof = "; ".join(p for p in pairs if p.startswith("__Secure-neon-auth."))
+    url = str(data.get("url") or "")
+    if not proof or not url.startswith("https://"):
+        raise Refused("NO_GOOGLE")
+    return url, proof
+
+
+async def google_finish(verifier: str, proof: str) -> dict:
+    """Swaps the one-time code from the address for the person. It only works with the cookies from the start."""
+    data, _ = await _ask("GET", "get-session", cookie=proof, params={"neon_auth_session_verifier": verifier})
+    if not data.get("user"):
+        raise Refused("NO_SESSION")
+    return data

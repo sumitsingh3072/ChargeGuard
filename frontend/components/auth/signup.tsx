@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Aside, AuthFrame } from "@/components/auth/frame";
 import { SetupSteps } from "@/components/auth/setup-steps";
+import { GoogleButton } from "@/components/auth/google";
 import { Trouble, useAuth } from "@/components/auth/use-auth";
 import { Field } from "@/components/shared/field";
 import { useOpenDemo } from "@/components/shared/open-demo";
@@ -28,6 +29,7 @@ export function SignupScreen() {
   const wrong = (key: keyof typeof errors) => (tried ? errors[key] ?? error?.fields[key] : undefined);
   return (
     <AuthFrame title="Create your account" aside={<SetupSteps />}>
+      <GoogleButton />
       <form onSubmit={submit} noValidate className="space-y-5">
         <Field label="Your name" autoComplete="name" {...field("name")} error={wrong("name")} />
         <Field label="Email" type="email" autoComplete="email" {...field("email")} error={wrong("email")} />

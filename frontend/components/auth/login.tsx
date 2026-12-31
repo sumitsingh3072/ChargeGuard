@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Aside, AuthFrame } from "@/components/auth/frame";
+import { GoogleButton } from "@/components/auth/google";
 import { Trouble, useAuth } from "@/components/auth/use-auth";
 import { Due } from "@/components/shared/due";
 import { Field } from "@/components/shared/field";
@@ -43,6 +44,7 @@ export function LoginScreen() {
 
   return (
     <AuthFrame title="Welcome back" aside={<Waiting />}>
+      <GoogleButton />
       <form onSubmit={submit} noValidate className="space-y-5">
         <Field label="Email" type="email" autoComplete="email" {...field("email")} />
         <Field label="Password" type="password" autoComplete="current-password" {...field("password")} aside={<Link href="/reset" className="text-muted-foreground hover:text-foreground">Forgot it?</Link>} error={error?.code === "wrong" ? "That email and password don’t match. Try again or reset your password." : undefined} />

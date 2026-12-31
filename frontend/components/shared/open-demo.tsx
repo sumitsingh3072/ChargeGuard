@@ -4,14 +4,14 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { useIdle } from "@/hooks/use-idle";
+import { useIntent } from "@/hooks/use-intent";
 import { ApiError, auth, wakeUp } from "@/lib/api";
 
 /** Opens a private sample store that lasts a day. */
 export function useOpenDemo() {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
-  useIdle(wakeUp);
+  useIntent(wakeUp);
   const open = async () => {
     setBusy(true);
     try {

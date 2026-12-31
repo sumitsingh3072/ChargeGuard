@@ -126,9 +126,14 @@ const post = <T,>(path: string, body: object, headers: Record<string, string> = 
   request<T>(path, { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(body) });
 
 /** Starts the server if it is asleep, so the next click is quick. */
-export const wakeUp = () => void fetch("/api/health").catch(() => {});
+export const wakeUp = () => {
+  if (Date.now() - woken < 4 * 60_000) return; // It stays awake for about five minutes.
+  woken = Date.now();
+  void fetch("/api/health").catch(() => {});
+};
+let woken = 0;
 
-export type AuthAnswer = { status: "signed_in"; next: string } | { status: "check_email" | "done"; next?: undefined };
+export type AuthAnswer = { status: "signed_in"; next: string; url?: undefined } | { status: "go"; url: string; next?: undefined } | { status: "check_email" | "done"; next?: undefined; url?: undefined };
 export async function auth(body: { type: string } & Record<string, string>) {
   const answer = await post<AuthAnswer>("/v1/auth", body);
   if (answer.status === "signed_in") cache.clear();

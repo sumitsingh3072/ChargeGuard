@@ -1,5 +1,6 @@
 """Accounts and sessions. POST /v1/auth. Neon Auth checks who someone is, then this API gives the browser its own cookie."""
 
+from base64 import urlsafe_b64decode, urlsafe_b64encode
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Literal
 from uuid import UUID
@@ -17,6 +18,7 @@ from app.security import limit, new_token, token_hash
 
 COOKIE = "cg_session"
 STAY = timedelta(days=30)
+GOOGLE_COOKIE = "cg_google"  # Ties a trip to Google to the browser that started it.
 Password = Annotated[str, StringConstraints(min_length=8, max_length=72)]
 Code = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^\d{6,10}$")]
 
@@ -63,12 +65,22 @@ class SetPassword(Block):
     password: Password
 
 
+class Google(Block):
+    type: Literal["google"]
+
+
+class GoogleBack(Block):
+    type: Literal["google_back"]
+    verifier: Annotated[str, StringConstraints(min_length=1, max_length=500)]
+
+
 class OpenDemo(Block):
     type: Literal["open_demo"]
 
 
 AuthRequest = Annotated[
-    SignUp | ConfirmEmail | ResendEmail | LogIn | LogOut | AskReset | SetPassword | OpenDemo, Field(discriminator="type")
+    SignUp | ConfirmEmail | ResendEmail | LogIn | LogOut | AskReset | SetPassword | Google | GoogleBack | OpenDemo,
+    Field(discriminator="type"),
 ]
 
 
@@ -195,6 +207,31 @@ async def run(ask, request: Request, response: Response, ip: str) -> dict:
             except neon_auth.Refused as e:
                 raise Problem(401, "wrong", "Your password is changed. Log in with it.") from e
             return await _enter(request, response, answer, end_others=True)
+
+        case Google():
+            await _limit((f"google:{ip}", 30, 900))
+            try:
+                url, proof = await neon_auth.google_start()
+            except neon_auth.Refused as e:
+                raise Problem(503, "no_google", "Google sign-in isn’t available right now. Use your email instead.") from e
+            kept = urlsafe_b64encode(proof.encode()).decode()
+            response.set_cookie(GOOGLE_COOKIE, kept, max_age=600, httponly=True, secure=settings().live, samesite="lax", path="/")
+            return {"status": "go", "url": url}
+
+        case GoogleBack():
+            await _limit((f"google:{ip}", 30, 900))
+            failed = Problem(401, "google_failed", "Signing in with Google didn’t work. Try again.")
+            try:
+                proof = urlsafe_b64decode(request.cookies.get(GOOGLE_COOKIE, "")).decode()
+                if not proof:
+                    raise failed
+                answer = await neon_auth.google_finish(ask.verifier, proof)
+            except (neon_auth.Refused, ValueError) as e:
+                raise failed from e
+            if answer["user"].get("emailVerified") is not True:
+                raise failed
+            response.delete_cookie(GOOGLE_COOKIE, path="/", httponly=True, secure=settings().live, samesite="lax")
+            return await _enter(request, response, answer)
 
         case OpenDemo():
             async with connect() as conn:

@@ -9,6 +9,7 @@ What to do by hand, in order. Use test keys only. Never paste a key into a chat 
 3. **Auth**: copy the Auth URL (it ends in `/auth`). This is `NEON_AUTH_BASE_URL`.
 4. In the Auth settings, turn on email verification at sign-up, by **verification code**, not link.
 5. Under trusted domains, add the site's address, for example `https://chargeguard.sumitsingh.org`, with no slash at the end. Sign-in fails without it.
+6. For **Continue with Google**, turn on the Google provider in the Auth settings. Neon's shared keys work, but Google's screen then says "Neon Auth". To show your own name, make an OAuth client (type **Web application**) in Google Cloud with `NEON_AUTH_BASE_URL` followed by `/callback/google` as the redirect address, and paste its ID and secret into Neon.
 
 ChargeGuard keeps its tables in its own schema, `chargeguard`. The deploy creates them.
 
